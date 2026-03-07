@@ -14,6 +14,6 @@ public record DatosDetalleTopico(
     public DatosDetalleTopico(Topico topico) {
         this(topico.getId(), topico.getTitulo(), topico.getMensaje(),
                 topico.getFechaCreacion(), topico.getStatus(),
-                topico.getAutor(), topico.getCurso());
+                topico.getAutor().getNombre(), topico.getCurso());
     }
 }

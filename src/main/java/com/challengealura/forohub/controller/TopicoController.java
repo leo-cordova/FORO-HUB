@@ -4,9 +4,9 @@ import com.challengealura.forohub.domain.topico.DatosActualizacionTopico;
 import com.challengealura.forohub.domain.topico.DatosDetalleTopico;
 import com.challengealura.forohub.domain.topico.DatosDetalleTopicoModelAssembler;
 import com.challengealura.forohub.domain.topico.DatosResgistroTopico;
-import com.challengealura.forohub.service.TopicoService;
+import com.challengealura.forohub.domain.usuario.Usuario;
+import com.challengealura.forohub.domain.topico.TopicoService;
 import jakarta.validation.Valid;
-import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -17,6 +17,7 @@ import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -38,9 +39,10 @@ public class TopicoController {
     @Transactional
     public ResponseEntity<DatosDetalleTopico> registrar(
             @RequestBody @Valid DatosResgistroTopico datos,
+            @AuthenticationPrincipal Usuario autorLogueado,
             UriComponentsBuilder uriBuilder) {
 
-        var detalleTopico = service.registrar(datos);
+        var detalleTopico = service.registrar(datos, autorLogueado);
         var uri = uriBuilder.path("/topicos/{id}")
                 .buildAndExpand(detalleTopico.id())
                 .toUri();

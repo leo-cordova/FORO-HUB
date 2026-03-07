@@ -1,11 +1,9 @@
-package com.challengealura.forohub.service;
+package com.challengealura.forohub.domain.topico;
 
-import com.challengealura.forohub.domain.topico.*;
 import com.challengealura.forohub.domain.topico.validaciones.Validador;
 import com.challengealura.forohub.domain.topico.validaciones.ValidadorDuplicadosEnActualizacion;
-import jakarta.persistence.EntityManager;
+import com.challengealura.forohub.domain.usuario.Usuario;
 import jakarta.persistence.EntityNotFoundException;
-import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +16,7 @@ import java.util.List;
 public class TopicoService {
 
     @Autowired
-    private TopicoRepository repository;
+    private TopicoRepository topicoRepository;
 
     @Autowired
     private List<Validador> validadores;
@@ -27,11 +25,11 @@ public class TopicoService {
     private ValidadorDuplicadosEnActualizacion validarActualizacion;
 
     @Transactional
-    public DatosDetalleTopico registrar(DatosResgistroTopico datos) {
+    public DatosDetalleTopico registrar(DatosResgistroTopico datos, Usuario autorLogueado) {
         validadores.forEach(v -> v.validar(datos));
 
-        var topico = new Topico(datos);
-        repository.save(topico);
+        var topico = new Topico(datos, autorLogueado);
+        topicoRepository.save(topico);
 
         return new DatosDetalleTopico(topico);
     }
@@ -39,13 +37,13 @@ public class TopicoService {
     @Transactional
     public Page<DatosDetalleTopico> listar(String curso, Integer anio, Pageable paginacion) {
 
-        return repository.findByCursoAndAnio(curso, anio, paginacion)
+        return topicoRepository.findByCursoAndAnio(curso, anio, paginacion)
                 .map(DatosDetalleTopico::new);
     }
 
     @Transactional
     public DatosDetalleTopico detallar(Long id) {
-        var topico = repository.findTopicoById(id)
+        var topico = topicoRepository.findTopicoById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Topico no existe"));
 
         return new DatosDetalleTopico(topico);
@@ -53,7 +51,7 @@ public class TopicoService {
 
     @Transactional
     public DatosDetalleTopico actualizar(DatosActualizacionTopico datos) {
-        var topico = repository.findTopicoById(datos.id())
+        var topico = topicoRepository.findTopicoById(datos.id())
                         .orElseThrow(() -> new EntityNotFoundException("Topico no encontrado para actualizar"));
         validarActualizacion.validar(datos);
 
@@ -63,7 +61,7 @@ public class TopicoService {
 
     @Transactional
     public void desactivar(Long id) {
-        var topico = repository.findById(id)
+        var topico = topicoRepository.findTopicoById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Topico no encontrado"));
         topico.eliminar();
     }

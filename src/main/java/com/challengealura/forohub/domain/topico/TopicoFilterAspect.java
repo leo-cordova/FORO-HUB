@@ -12,14 +12,15 @@ import org.springframework.stereotype.Component;
 public class TopicoFilterAspect {
 
     @PersistenceContext
-    private EntityManager entityManeger;
+    private EntityManager entityManager;
 
     // aplica el filtro antes de ejecutar los metodos listar, detallar y actualizar del servicio de topicos
-    @Before("execution(* com.challengealura.forohub.service.TopicoService.listar(..)) || " +
-            "execution(* com.challengealura.forohub.service.TopicoService.detallar(..)) || " +
-            "execution(* com.challengealura.forohub.service.TopicoService.actualizar(..))")
+    @Before("execution(* com.challengealura.forohub.domain.topico.TopicoService.listar(..)) || " +
+            "execution(* com.challengealura.forohub.domain.topico.TopicoService.detallar(..)) || " +
+            "execution(* com.challengealura.forohub.domain.topico.TopicoService.actualizar(..)) || " +
+            "execution(* com.challengealura.forohub.domain.topico.TopicoService.desactivar(..))")
     public void aplicarFiltroTopico() {
-        Session session = entityManeger.unwrap(Session.class);
+        Session session = entityManager.unwrap(Session.class);
         session.enableFilter("deletedTopicoFilter")
                 .setParameter("isDeleted", StatusTopico.CERRADO.name());
     }
